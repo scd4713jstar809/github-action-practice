@@ -1,0 +1,41 @@
+name: Docker Test
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. 코드 체크아웃
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2. Python 환경 세팅
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.11
+
+      # 3-1. Docker 이미지 빌드
+      - name: Build Docker image
+        run: docker image build -t myflask-test .
+
+      # 3-2. Docker 컨테이너 실행
+      - name: Run Flask Docker container
+        run: docker container run -d -p 8001:8001 --name my-flask-ac myflask-test
+
+      # 3-3. 간단 HTTP 요청 테스트
+      - name: Test container
+        run: |
+          sleep 5
+          curl http://localhost:8001
+
+      # 3-4. 컨테이너 정리
+      - name: Cleanup
+        run: |
+          docker container stop my-flask-ac
+          docker container rm my-flask-ac
+
